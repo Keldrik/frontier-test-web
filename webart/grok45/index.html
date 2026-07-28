@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>KESTREL & VANE — Low Tide, No Horizon</title>
+<meta name="description" content="KESTREL & VANE, Chippendale. Current exhibition: Low Tide, No Horizon — Mira Okonkwo, 14 Aug to 3 Oct 2026. Free entry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   KESTREL & VANE — Design tokens
+   POV: Hydrographic editorial — cool chart-paper, abyss ink, copper tide-mark.
+   Not cream/terracotta. Not acid neon. Not purple glass.
+   ========================================================================== */
+:root {
+  /* Surfaces & ink (light) */
+  --chart: #D8DDE2;
+  --chart-raised: #E8ECF0;
+  --abyss: #141A22;
+  --abyss-soft: #1E2630;
+  --zinc: #6B7580;
+  --copper: #A66B45;
+  --copper-bright: #C47E52;
+  --foam: #F2F4F6;
+  --rule: rgba(20, 26, 34, 0.12);
+
+  /* Semantic */
+  --bg: var(--chart);
+  --bg-elevated: var(--chart-raised);
+  --fg: var(--abyss);
+  --fg-muted: var(--zinc);
+  --accent: var(--copper);
+  --accent-hover: var(--copper-bright);
+  --surface-art: var(--foam);
+  --focus-ring: var(--copper);
+
+  /* Type */
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-body: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+
+  /* Scale — fluid */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.82rem + 0.25vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-md: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lg: clamp(1.375rem, 1.1rem + 1.2vw, 2rem);
+  --text-xl: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --text-2xl: clamp(2.25rem, 1.4rem + 3.5vw, 4.5rem);
+  --text-hero: clamp(2.75rem, 1.2rem + 7vw, 8.5rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --measure: 38rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur: 320ms;
+  --dur-slow: 700ms;
+  --dur-load: 1100ms;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart: #12171E;
+    --chart-raised: #1A212B;
+    --abyss: #E6E9ED;
+    --abyss-soft: #C5CBD3;
+    --zinc: #8A93A0;
+    --copper: #C4896A;
+    --copper-bright: #D9A07E;
+    --foam: #0E1218;
+    --rule: rgba(230, 233, 237, 0.1);
+    --bg: var(--chart);
+    --bg-elevated: var(--chart-raised);
+    --fg: var(--abyss);
+    --fg-muted: var(--zinc);
+    --accent: var(--copper);
+    --accent-hover: var(--copper-bright);
+    --surface-art: #0B0F14;
+    --focus-ring: var(--copper);
+    color-scheme: dark;
+  }
+}
+
+/* Reset-ish */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  line-height: 1.55;
+  color: var(--fg);
+  background: var(--bg);
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color var(--dur-fast) var(--ease-out),
+              text-decoration-color var(--dur-fast) var(--ease-out);
+}
+a:hover { color: var(--accent); }
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--fg);
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--gutter);
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 2px;
+}
+.skip-link:focus {
+  top: var(--space-4);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Grain overlay (signature texture — disciplined)
+   ========================================================================== */
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  body::before {
+    opacity: 0.07;
+    mix-blend-mode: soft-light;
+  }
+}
+
+/* ==========================================================================
+   Site chrome
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--gutter);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease-out);
+}
+.site-header.is-scrolled {
+  border-bottom-color: var(--rule);
+}
+.logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.logo span { display: block; font-weight: 500; letter-spacing: 0.22em; opacity: 0.55; font-size: 0.72em; }
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav a {
+  text-decoration: none;
+  position: relative;
+  padding: 0.65rem 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0.45rem;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out);
+}
+.nav a:hover::after,
+.nav a:focus-visible::after { transform: scaleX(1); }
+
+/* ==========================================================================
+   Page-load orchestration
+   ========================================================================== */
+.load-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: maskLift var(--dur-load) var(--ease-out) 0.55s forwards;
+}
+.load-mask__mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: markIn 0.5s var(--ease-out) 0.1s forwards,
+             markOut 0.4s var(--ease-out) 0.55s forwards;
+}
+@keyframes maskLift {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes markIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes markOut {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Hero load cascade */
+.hero [data-load] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+html.is-ready .hero [data-load] {
+  animation: loadRise var(--dur-slow) var(--ease-out) forwards;
+}
+html.is-ready .hero [data-load="1"] { animation-delay: 0.65s; }
+html.is-ready .hero [data-load="2"] { animation-delay: 0.82s; }
+html.is-ready .hero [data-load="3"] { animation-delay: 0.98s; }
+html.is-ready .hero [data-load="4"] { animation-delay: 1.12s; }
+html.is-ready .hero [data-load="5"] { animation-delay: 1.28s; }
+@keyframes loadRise {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Wordmark letter stagger */
+.wordmark__line {
+  display: block;
+  overflow: hidden;
+}
+.wordmark__inner {
+  display: inline-block;
+  transform: translateY(110%);
+}
+html.is-ready .wordmark__inner {
+  animation: wordReveal 1s var(--ease-out) forwards;
+}
+html.is-ready .wordmark__line:nth-child(1) .wordmark__inner { animation-delay: 0.7s; }
+html.is-ready .wordmark__line:nth-child(2) .wordmark__inner { animation-delay: 0.88s; }
+@keyframes wordReveal {
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-mask { display: none; }
+  .hero [data-load],
+  .wordmark__inner {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Hero — asymmetric editorial
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: min(100dvh, 920px);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--gutter) var(--space-7);
+  isolation: isolate;
+}
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-rows: auto 1fr auto;
+    min-height: 100dvh;
+    padding-bottom: var(--space-8);
+  }
+}
+
+.hero__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.hero__meta time { color: var(--fg); }
+
+.hero__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-5);
+  min-width: 0;
+  padding-bottom: var(--space-4);
+}
+@media (min-width: 900px) {
+  .hero__main {
+    grid-column: 1;
+    grid-row: 2;
+    padding-right: var(--space-6);
+  }
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-hero);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.wordmark .amp {
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: -0.05em;
+}
+
+.tagline {
+  margin: 0;
+  max-width: 18ch;
+  font-size: var(--text-md);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--fg-muted);
+  letter-spacing: 0.01em;
+}
+
+.hero__show {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 22rem;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+.hero__show-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.hero__show h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.hero__show p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+
+/* Tide canvas — signature element */
+.hero__field {
+  position: relative;
+  min-height: 280px;
+  border: 1px solid var(--rule);
+  background: var(--surface-art);
+  overflow: hidden;
+}
+@media (min-width: 900px) {
+  .hero__field {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    min-height: 0;
+    align-self: stretch;
+    margin-top: calc(var(--space-7) * -0.35);
+    margin-bottom: calc(var(--space-5) * -1);
+  }
+}
+#tide-canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+.hero__field-caption {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  right: var(--space-4);
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0.85;
+}
+.hero__field-frame {
+  position: absolute;
+  inset: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero__scroll {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  text-decoration: none;
+  width: fit-content;
+  min-height: 44px;
+}
+.hero__scroll-line {
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--fg-muted);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.hero__scroll:hover .hero__scroll-line,
+.hero__scroll:focus-visible .hero__scroll-line {
+  transform: scaleX(1.45);
+  background: var(--accent);
+}
+.hero__scroll:hover { color: var(--accent); }
+
+/* ==========================================================================
+   Shared section chrome
+   ========================================================================== */
+.section {
+  padding: var(--space-8) var(--gutter);
+  position: relative;
+}
+.section__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4) var(--space-6);
+  align-items: end;
+  margin-bottom: var(--space-7);
+  max-width: 100%;
+}
+@media (min-width: 720px) {
+  .section__head {
+    grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+  }
+}
+.section__index {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-bottom: 0.35rem;
+}
+.section__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.section__aside {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  max-width: 28ch;
+  line-height: 1.45;
+  margin: 0;
+  grid-column: 1 / -1;
+}
+@media (min-width: 720px) {
+  .section__aside {
+    grid-column: auto;
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+/* Scroll-driven reveals */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: revealUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+  .reveal-late {
+    animation: revealUp linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 45%;
+  }
+  .reveal-scale {
+    animation: revealScale linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(2rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes revealScale {
+    from { opacity: 0.4; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .reveal, .reveal-late, .reveal-scale {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  }
+  .reveal.is-in, .reveal-late.is-in, .reveal-scale.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-late, .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Exhibition
+   ========================================================================== */
+.exhibition {
+  background: var(--bg-elevated);
+  border-block: 1px solid var(--rule);
+}
+
+.exhibition__intro {
+  display: grid;
+  gap: var(--space-6);
+  margin-bottom: var(--space-8);
+}
+@media (min-width: 900px) {
+  .exhibition__intro {
+    grid-template-columns: 1.2fr 0.8fr;
+    align-items: end;
+    gap: var(--space-8);
+  }
+}
+.exhibition__title-block h3 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.exhibition__title-block .artist {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.exhibition__title-block .dates {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+}
+.exhibition__blurb {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--fg-muted);
+  max-width: var(--measure);
+}
+.exhibition__blurb strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Works grid — broken / asymmetric */
+.works {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-7) var(--space-5);
+}
+@media (min-width: 640px) {
+  .works {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-5);
+  }
+}
+@media (min-width: 1100px) {
+  .works {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-8) var(--space-4);
+  }
+  .work:nth-child(1) { grid-column: 1 / 8; }
+  .work:nth-child(2) { grid-column: 8 / 13; margin-top: var(--space-9); }
+  .work:nth-child(3) { grid-column: 1 / 13; }
+  .work:nth-child(4) { grid-column: 1 / 5; margin-top: calc(var(--space-6) * -1); }
+  .work:nth-child(5) { grid-column: 5 / 10; }
+  .work:nth-child(6) { grid-column: 9 / 13; margin-top: var(--space-8); }
+}
+
+.work {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.work__frame {
+  position: relative;
+  background: var(--surface-art);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  /* Real proportions via aspect-ratio */
+  transition: border-color var(--dur) var(--ease-out),
+              transform var(--dur) var(--ease-out);
+}
+.work:hover .work__frame,
+.work:focus-within .work__frame {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+}
+.work__art {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+/* Proportions from real work sizes */
+.work--salt .work__frame { aspect-ratio: 180 / 240; } /* 3:4 */
+.work--reef .work__frame { aspect-ratio: 1 / 1; }
+.work--shallow .work__frame { aspect-ratio: 3.2 / 0.85; max-height: none; } /* long installation */
+.work--weather .work__frame { aspect-ratio: 60 / 45; } /* 4:3 */
+.work--ledger .work__frame { aspect-ratio: 4 / 3; }
+.work--sank .work__frame { aspect-ratio: 16 / 9; }
+
+.work__meta {
+  display: grid;
+  gap: 0.2rem;
+  padding-inline: 0.1rem;
+}
+.work__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.work__detail {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  line-height: 1.4;
+}
+.work__year {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* ---- Generative artworks ---- */
+/* 1. Salt Index — oil + ash texture field */
+.art-salt {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 40%, #8A7A68 0%, transparent 55%),
+    radial-gradient(ellipse 50% 70% at 75% 60%, #3A3530 0%, transparent 50%),
+    linear-gradient(165deg, #6B6258 0%, #2C2824 42%, #4A443C 78%, #1A1816 100%);
+  position: relative;
+}
+.art-salt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(20, 18, 16, 0.4) 0.5px, transparent 1px),
+    radial-gradient(circle at 70% 55%, rgba(10, 10, 10, 0.5) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 45% 80%, rgba(0, 0, 0, 0.35) 0.4px, transparent 1px);
+  background-size: 12px 14px, 18px 20px, 9px 11px;
+  opacity: 0.9;
+}
+.art-salt::after {
+  content: "";
+  position: absolute;
+  inset: 12% 18% 28% 8%;
+  background: linear-gradient(105deg, transparent 40%, rgba(200, 190, 175, 0.08) 50%, transparent 60%);
+  border-left: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* 2. Reef Notation IV — geometric marks on aluminium */
+.art-reef {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(135deg, #B8BFC6 0%, #8E969E 35%, #C5CCD2 55%, #7A828A 100%);
+  position: relative;
+  overflow: hidden;
+}
+.art-reef svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 3. The Long Shallow — elongated installation */
+.art-shallow {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #2A3038 0%, #1A1E24 100%);
+  display: flex;
+  align-items: center;
+  padding: 8% 4%;
+  gap: 2%;
+  position: relative;
+}
+.art-shallow__bar {
+  flex: 1;
+  height: 38%;
+  border-radius: 1px;
+  background:
+    linear-gradient(180deg, #C4B59A 0%, #A08B6E 40%, #7A6A52 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform-origin: center bottom;
+  transition: transform 0.5s var(--ease-out);
+}
+.art-shallow__bar:nth-child(odd) { height: 52%; opacity: 0.92; }
+.art-shallow__bar:nth-child(3n) { height: 28%; background: linear-gradient(180deg, #8B9A8E 0%, #5A6B5E 100%); }
+.art-shallow__bar:nth-child(5n) { height: 44%; }
+.work:hover .art-shallow__bar:nth-child(1) { transform: scaleY(1.08); }
+.work:hover .art-shallow__bar:nth-child(3) { transform: scaleY(0.92); }
+.work:hover .art-shallow__bar:nth-child(5) { transform: scaleY(1.12); }
+.work:hover .art-shallow__bar:nth-child(7) { transform: scaleY(0.88); }
+.art-shallow__steel {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 18%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #6A727A 10%, #A0A8B0 50%, #6A727A 90%, transparent);
+}
+
+/* 4. Weatherwoman — portrait oil abstraction */
+.art-weather {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 45% 55% at 48% 38%, #D4A88A 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 55% 70%, #4A5A68 0%, transparent 65%),
+    linear-gradient(200deg, #3A4852 0%, #1E2830 50%, #2A3540 100%);
+  position: relative;
+}
+.art-weather::before {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 55%;
+  left: 32%;
+  top: 18%;
+  border-radius: 45% 48% 42% 50%;
+  background:
+    radial-gradient(ellipse at 40% 35%, #E8C4A8 0%, #B88868 45%, #6A5048 100%);
+  filter: blur(0.5px);
+  opacity: 0.85;
+}
+.art-weather::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 3px,
+      rgba(255, 255, 255, 0.015) 3px,
+      rgba(255, 255, 255, 0.015) 4px
+    );
+}
+
+/* 5. Tidal Ledger — 48 salvaged tiles */
+.art-ledger {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 2px;
+  padding: 3%;
+  background: #2A2E34;
+}
+.art-ledger__tile {
+  background: #C8C0B4;
+  position: relative;
+  overflow: hidden;
+}
+.art-ledger__tile::after {
+  content: "";
+  position: absolute;
+  inset: 15% 20%;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.35);
+}
+.art-ledger__tile:nth-child(3n)::after {
+  border: none;
+  border-left: 1px solid rgba(20, 20, 20, 0.4);
+  inset: 20% 40% 20% 40%;
+}
+.art-ledger__tile:nth-child(5n)::after {
+  border: none;
+  width: 40%;
+  height: 40%;
+  inset: 30% auto auto 30%;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 20, 20, 0.3);
+}
+.art-ledger__tile:nth-child(7n) { background: #B0A898; }
+.art-ledger__tile:nth-child(11n) { background: #D0C8B8; }
+.art-ledger__tile:nth-child(4n+2) { background: #A8A098; }
+.art-ledger__tile:nth-child(13n)::before {
+  content: "";
+  position: absolute;
+  left: 25%;
+  top: 40%;
+  width: 50%;
+  height: 1px;
+  background: rgba(10, 10, 10, 0.45);
+  transform: rotate(-8deg);
+}
+
+/* 6. Nothing Sank — video-like field */
+.art-sank {
+  width: 100%;
+  height: 100%;
+  background: #0A0E12;
+  position: relative;
+  overflow: hidden;
+}
+.art-sank__wave {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  height: 40%;
+  bottom: 20%;
+  background:
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(90, 120, 140, 0.35) 0%, transparent 70%);
+  animation: sankPulse 11s var(--ease-in-out) infinite;
+}
+.art-sank__band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(140, 170, 190, 0.4), transparent);
+  animation: sankScan 11s linear infinite;
+}
+.art-sank__band:nth-child(1) { top: 28%; animation-delay: 0s; }
+.art-sank__band:nth-child(2) { top: 48%; animation-delay: -3.5s; opacity: 0.6; }
+.art-sank__band:nth-child(3) { top: 68%; animation-delay: -7s; opacity: 0.35; }
+.art-sank__duration {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  color: rgba(200, 210, 220, 0.45);
+}
+@keyframes sankPulse {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.7; }
+  50% { transform: translateY(-8%) scaleY(1.15); opacity: 1; }
+}
+@keyframes sankScan {
+  0% { transform: translateX(-5%); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.5; }
+  100% { transform: translateX(5%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-sank__wave, .art-sank__band { animation: none; }
+  .art-shallow__bar { transition: none; }
+}
+
+/* ==========================================================================
+   About / statement
+   ========================================================================== */
+.about {
+  padding-block: var(--space-9);
+  overflow: hidden;
+}
+.about__grid {
+  display: grid;
+  gap: var(--space-7);
+}
+@media (min-width: 900px) {
+  .about__grid {
+    grid-template-columns: 0.35fr 0.65fr;
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+.about__label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 var(--space-4);
+}
+.about__statement {
+  margin: 0;
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 2.35rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  max-width: 22ch;
+}
+.about__statement em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--accent);
+}
+.about__body {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--measure);
+  padding-top: var(--space-2);
+}
+@media (min-width: 900px) {
+  .about__body {
+    padding-top: var(--space-8);
+    border-left: 1px solid var(--rule);
+    padding-left: var(--space-7);
+  }
+}
+.about__body p {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-base);
+  line-height: 1.65;
+}
+.about__body p strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* Tide rule decoration */
+.tide-rule {
+  height: 1px;
+  margin: 0 var(--gutter);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--rule) 8%,
+    var(--accent) 48%,
+    var(--rule) 92%,
+    transparent 100%
+  );
+  opacity: 0.8;
+  transform-origin: center;
+}
+@supports (animation-timeline: view()) {
+  .tide-rule {
+    animation: ruleDraw linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 50%;
+  }
+  @keyframes ruleDraw {
+    from { transform: scaleX(0.15); opacity: 0; }
+    to { transform: scaleX(1); opacity: 0.8; }
+  }
+}
+
+/* ==========================================================================
+   Upcoming
+   ========================================================================== */
+.upcoming {
+  padding-block: var(--space-8);
+}
+.upcoming__card {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--rule);
+  background: var(--bg-elevated);
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease-out);
+}
+.upcoming__card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--rule));
+}
+@media (min-width: 720px) {
+  .upcoming__card {
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    gap: var(--space-7);
+    padding: var(--space-7) var(--space-6);
+  }
+}
+.upcoming__date {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.upcoming__date strong {
+  display: block;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  line-height: 1;
+  margin-top: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.upcoming__info h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.015em;
+}
+.upcoming__info p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+@media (min-width: 720px) {
+  .upcoming__link {
+    align-self: center;
+  }
+}
+
+/* ==========================================================================
+   Visit + Footer
+   ========================================================================== */
+.visit {
+  background: var(--abyss);
+  color: var(--foam);
+  padding: var(--space-8) var(--gutter);
+  /* Force dark contrast independent of scheme for this band */
+  --local-muted: color-mix(in srgb, var(--foam) 55%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .visit {
+    background: var(--chart-raised);
+    color: var(--fg);
+    --local-muted: var(--fg-muted);
+  }
+}
+@media (prefers-color-scheme: light) {
+  .visit {
+    --local-fg: #F2F4F6;
+    color: var(--local-fg);
+  }
+  .visit .section__title { color: #F2F4F6; }
+  .visit .section__index { color: #C4896A; }
+  .visit a:hover { color: #D9A07E; }
+}
+
+.visit__grid {
+  display: grid;
+  gap: var(--space-7);
+}
+@media (min-width: 800px) {
+  .visit__grid {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--space-8);
+  }
+}
+.visit__address {
+  font-style: normal;
+}
+.visit__address p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+.visit__address .muted {
+  color: var(--local-muted, var(--fg-muted));
+  font-size: var(--text-base);
+}
+.visit__map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  min-height: 44px;
+  border-bottom: 1px solid currentColor;
+  width: fit-content;
+  transition: gap var(--dur) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.visit__map-link:hover { gap: var(--space-3); }
+
+.visit__actions {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition:
+    background var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+.btn:active { transform: scale(0.985); }
+.btn--primary {
+  background: var(--copper);
+  color: #141A22;
+  border-color: var(--copper);
+}
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background: var(--copper-bright);
+  border-color: var(--copper-bright);
+  color: #141A22;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--copper) 30%, transparent);
+}
+.btn--ghost {
+  background: transparent;
+  border-color: color-mix(in srgb, currentColor 35%, transparent);
+  color: inherit;
+}
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+  border-color: var(--copper);
+  color: var(--copper-bright);
+}
+.btn__arrow {
+  transition: transform var(--dur) var(--ease-out);
+}
+.btn:hover .btn__arrow { transform: translateX(4px); }
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur) var(--ease-out), visibility var(--dur);
+}
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 14, 20, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.modal__panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 28rem);
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border: 1px solid var(--rule);
+  padding: var(--space-6);
+  transform: translateY(12px) scale(0.98);
+  transition: transform var(--dur) var(--ease-out);
+}
+.modal.is-open .modal__panel {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal, .modal__panel { transition: none; }
+}
+.modal__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  color: var(--fg-muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.modal__close:hover { color: var(--fg); }
+.modal h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.modal > .modal__panel > p {
+  margin: 0 0 var(--space-5);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.form label {
+  display: grid;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.form input,
+.form select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  padding: 0.75rem 0.9rem;
+  min-height: 48px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 0;
+  transition: border-color var(--dur-fast) var(--ease-out);
+  width: 100%;
+}
+.form input:focus-visible,
+.form select:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
+}
+.form__status {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--accent);
+  min-height: 1.4em;
+}
+
+/* Site footer */
+.site-footer {
+  padding: var(--space-6) var(--gutter) var(--space-7);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  justify-content: space-between;
+  align-items: end;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.site-footer a {
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.site-footer__brand {
+  color: var(--fg);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+/* Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="load-mask" aria-hidden="true">
+    <span class="load-mask__mark">Kestrel &amp; Vane</span>
+  </div>
+
+  <header class="site-header" id="top">
+    <a class="logo" href="#top" aria-label="KESTREL &amp; VANE — home">
+      Kestrel
+      <span>&amp; Vane</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#exhibition">Exhibition</a>
+      <a href="#about">About</a>
+      <a href="#upcoming">Upcoming</a>
+      <a href="#visit">Visit</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ========== HERO ========== -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero__meta" data-load="1">
+        <span>Chippendale · Sydney</span>
+        <time datetime="2026-08-14">Current · 14 Aug – 3 Oct 2026</time>
+      </div>
+
+      <div class="hero__main">
+        <h1 class="wordmark" id="hero-heading">
+          <span class="wordmark__line"><span class="wordmark__inner">Kestrel</span></span>
+          <span class="wordmark__line"><span class="wordmark__inner"><span class="amp">&amp;</span> Vane</span></span>
+        </h1>
+        <p class="tagline" data-load="3">Contemporary work from the southern edge.</p>
+        <div class="hero__show" data-load="4">
+          <span class="hero__show-label">Now on view</span>
+          <h2>Low Tide, No Horizon</h2>
+          <p>Mira Okonkwo</p>
+        </div>
+      </div>
+
+      <div class="hero__field" data-load="2" aria-label="Interactive tide field — move cursor to disturb the residual waterline">
+        <canvas id="tide-canvas" role="img" aria-label="Generative tide field: layered residual waterlines over a dark horizonless plane. Cursor movement disturbs the field."></canvas>
+        <div class="hero__field-frame" aria-hidden="true"></div>
+        <div class="hero__field-caption" aria-hidden="true">
+          <span>Field · residual</span>
+          <span>Move to disturb</span>
+        </div>
+      </div>
+
+      <a class="hero__scroll" href="#exhibition" data-load="5">
+        <span class="hero__scroll-line" aria-hidden="true"></span>
+        Enter the show
+      </a>
+    </section>
+
+    <div class="tide-rule" aria-hidden="true"></div>
+
+    <!-- ========== EXHIBITION ========== -->
+    <section class="section exhibition" id="exhibition" aria-labelledby="exhibition-heading">
+      <header class="section__head reveal">
+        <span class="section__index">Exhibition</span>
+        <h2 class="section__title" id="exhibition-heading">Low Tide, No Horizon</h2>
+        <p class="section__aside">Six works by Mira Okonkwo. Oil, ash, aluminium, sand, salvaged tile, and video.</p>
+      </header>
+
+      <div class="exhibition__intro reveal">
+        <div class="exhibition__title-block">
+          <h3>
+            <span class="artist">Mira Okonkwo</span>
+          </h3>
+          <span class="dates">14 August – 3 October 2026</span>
+        </div>
+        <p class="exhibition__blurb">
+          Okonkwo charts what remains when the waterline withdraws: salt crust, notational scars on metal,
+          ledgers written on tile. <strong>Low Tide, No Horizon</strong> holds the gallery in a state of
+          after — the sea gone, the edge still wet.
+        </p>
+      </div>
+
+      <ul class="works">
+        <li class="work work--salt reveal">
+          <div class="work__frame">
+            <div class="work__art art-salt" role="img" aria-label="Salt Index: large vertical field of oil and ash — warm ochre and charcoal strata with flecked grain, suggesting salt crust on linen."></div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2025</span>
+            <h3 class="work__title">Salt Index</h3>
+            <p class="work__detail">Oil and ash on linen · 180 × 240 cm</p>
+          </div>
+        </li>
+
+        <li class="work work--reef reveal-late">
+          <div class="work__frame">
+            <div class="work__art art-reef" role="img" aria-label="Reef Notation IV: square aluminium panel with cool metallic sheen and sparse geometric score marks like reef mapping.">
+              <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <line x1="24" y1="40" x2="24" y2="160" stroke="#1A2228" stroke-width="0.6" opacity="0.55"/>
+                <line x1="24" y1="40" x2="72" y2="40" stroke="#1A2228" stroke-width="0.6" opacity="0.55"/>
+                <circle cx="72" cy="40" r="2.2" fill="none" stroke="#1A2228" stroke-width="0.7" opacity="0.5"/>
+                <path d="M48 88 L96 72 L118 110 L86 128 Z" fill="none" stroke="#1A2228" stroke-width="0.55" opacity="0.45"/>
+                <line x1="118" y1="110" x2="168" y2="98" stroke="#1A2228" stroke-width="0.5" opacity="0.4" stroke-dasharray="2 3"/>
+                <text x="130" y="94" font-family="monospace" font-size="5" fill="#1A2228" opacity="0.35">IV·r</text>
+                <line x1="36" y1="150" x2="160" y2="150" stroke="#1A2228" stroke-width="0.4" opacity="0.3"/>
+                <circle cx="150" cy="150" r="4" fill="none" stroke="#1A2228" stroke-width="0.5" opacity="0.4"/>
+                <path d="M60 120 Q90 100 110 130" fill="none" stroke="#2A3840" stroke-width="0.7" opacity="0.35"/>
+              </svg>
+            </div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2026</span>
+            <h3 class="work__title">Reef Notation IV</h3>
+            <p class="work__detail">Pigment on aluminium · 90 × 90 cm</p>
+          </div>
+        </li>
+
+        <li class="work work--shallow reveal">
+          <div class="work__frame">
+            <div class="work__art art-shallow" role="img" aria-label="The Long Shallow: elongated horizontal installation of sand-coloured vertical bars of varying height over a thin steel line, 3.2 metres long.">
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__bar"></span>
+              <span class="art-shallow__steel" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2024</span>
+            <h3 class="work__title">The Long Shallow</h3>
+            <p class="work__detail">Sand, resin, steel · 3.2 m</p>
+          </div>
+        </li>
+
+        <li class="work work--weather reveal-late">
+          <div class="work__frame">
+            <div class="work__art art-weather" role="img" aria-label="Weatherwoman: small oil on board, portrait-scale abstraction with a warm flesh-toned form against cool storm greys."></div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2026</span>
+            <h3 class="work__title">Weatherwoman</h3>
+            <p class="work__detail">Oil on board · 60 × 45 cm</p>
+          </div>
+        </li>
+
+        <li class="work work--ledger reveal">
+          <div class="work__frame">
+            <div class="work__art art-ledger" role="img" aria-label="Tidal Ledger: grid of forty-eight salvaged tiles with sparse ink marks — lines, dots, and circles like a handwritten tide table.">
+              <!-- 48 tiles -->
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+              <span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span><span class="art-ledger__tile"></span>
+            </div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2025</span>
+            <h3 class="work__title">Tidal Ledger</h3>
+            <p class="work__detail">Ink on 48 salvaged tiles · dimensions variable</p>
+          </div>
+        </li>
+
+        <li class="work work--sank reveal-late">
+          <div class="work__frame">
+            <div class="work__art art-sank" role="img" aria-label="Nothing Sank: single-channel video still — dark field with slow luminous bands suggesting submerged light, duration eleven minutes.">
+              <div class="art-sank__wave" aria-hidden="true"></div>
+              <div class="art-sank__band" aria-hidden="true"></div>
+              <div class="art-sank__band" aria-hidden="true"></div>
+              <div class="art-sank__band" aria-hidden="true"></div>
+              <span class="art-sank__duration">11:00</span>
+            </div>
+          </div>
+          <div class="work__meta">
+            <span class="work__year">2026</span>
+            <h3 class="work__title">Nothing Sank</h3>
+            <p class="work__detail">Single-channel video · 11 min</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section class="section about" id="about" aria-labelledby="about-heading">
+      <div class="about__grid">
+        <div class="reveal">
+          <p class="about__label" id="about-heading">Gallery</p>
+          <p class="about__statement">
+            We show work that keeps its salt — made at the <em>southern edge</em>, where climate, coast, and craft refuse to separate.
+          </p>
+        </div>
+        <div class="about__body reveal-late">
+          <p>
+            <strong>KESTREL &amp; VANE</strong> is a contemporary gallery in Chippendale, Sydney.
+            We programme solo and group exhibitions with an eye for material intelligence —
+            surfaces that remember weather, processes that leave a ledger.
+          </p>
+          <p>
+            The rooms are small on purpose. Come close. Stay longer than you planned.
+            Entry is free; conversation is welcome.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="tide-rule" aria-hidden="true"></div>
+
+    <!-- ========== UPCOMING ========== -->
+    <section class="section upcoming" id="upcoming" aria-labelledby="upcoming-heading">
+      <header class="section__head reveal">
+        <span class="section__index">Next</span>
+        <h2 class="section__title" id="upcoming-heading">Upcoming</h2>
+        <p class="section__aside">After the tide returns, the light gets hard.</p>
+      </header>
+
+      <article class="upcoming__card reveal-scale">
+        <div class="upcoming__date">
+          Opens
+          <strong>16 Oct</strong>
+          2026
+        </div>
+        <div class="upcoming__info">
+          <h3>Hard Light</h3>
+          <p>Group show</p>
+        </div>
+        <button type="button" class="btn btn--ghost upcoming__link" data-modal="mailing" aria-haspopup="dialog">
+          Join the list
+          <span class="btn__arrow" aria-hidden="true">→</span>
+        </button>
+      </article>
+    </section>
+
+    <!-- ========== VISIT ========== -->
+    <section class="visit" id="visit" aria-labelledby="visit-heading">
+      <header class="section__head reveal">
+        <span class="section__index">Visit</span>
+        <h2 class="section__title" id="visit-heading">Find us</h2>
+      </header>
+
+      <div class="visit__grid">
+        <address class="visit__address reveal">
+          <p>
+            4 Balfour Lane<br>
+            Chippendale NSW 2008
+          </p>
+          <p class="muted">
+            Wednesday – Sunday, 11–6<br>
+            Free entry
+          </p>
+          <a class="visit__map-link" href="https://maps.google.com/?q=4+Balfour+Lane+Chippendale+NSW+2008" target="_blank" rel="noopener noreferrer">
+            Open in maps
+            <span aria-hidden="true">↗</span>
+          </a>
+        </address>
+
+        <div class="visit__actions reveal-late">
+          <button type="button" class="btn btn--primary" data-modal="viewing" aria-haspopup="dialog">
+            Book a viewing
+            <span class="btn__arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn btn--ghost" data-modal="mailing" aria-haspopup="dialog">
+            Join the mailing list
+            <span class="btn__arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <div class="site-footer__brand">Kestrel &amp; Vane</div>
+      <p style="margin: 0.4rem 0 0; text-transform: none; letter-spacing: 0.02em; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 400;">
+        Contemporary work from the southern edge.
+      </p>
+    </div>
+    <p style="margin: 0;">© 2026 · Chippendale</p>
+  </footer>
+
+  <!-- Book a viewing -->
+  <div class="modal" id="modal-viewing" role="dialog" aria-modal="true" aria-labelledby="viewing-title" hidden>
+    <button type="button" class="modal__backdrop" data-close-modal aria-label="Close dialog"></button>
+    <div class="modal__panel">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      <h2 id="viewing-title">Book a viewing</h2>
+      <p>Private look at Low Tide, No Horizon — or a quiet hour with a single work.</p>
+      <form class="form" id="form-viewing">
+        <label>
+          Name
+          <input type="text" name="name" required autocomplete="name" placeholder="Your name">
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label>
+          Preferred day
+          <select name="day" required>
+            <option value="">Select…</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn--primary">Request viewing</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mailing list -->
+  <div class="modal" id="modal-mailing" role="dialog" aria-modal="true" aria-labelledby="mailing-title" hidden>
+    <button type="button" class="modal__backdrop" data-close-modal aria-label="Close dialog"></button>
+    <div class="modal__panel">
+      <button type="button" class="modal__close" data-close-modal aria-label="Close">×</button>
+      <h2 id="mailing-title">Mailing list</h2>
+      <p>Openings, previews, and the occasional letter from the southern edge. No noise.</p>
+      <form class="form" id="form-mailing">
+        <label>
+          Email
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        </label>
+        <button type="submit" class="btn btn--primary">Join the list</button>
+        <p class="form__status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- Page ready / load sequence ---- */
+  function ready() {
+    document.documentElement.classList.add("is-ready");
+  }
+  if (document.readyState === "complete") {
+    requestAnimationFrame(ready);
+  } else {
+    window.addEventListener("load", () => requestAnimationFrame(ready));
+  }
+  // Safety: ensure content visible even if load stalls
+  setTimeout(() => document.documentElement.classList.add("is-ready"), 2000);
+
+  /* ---- Sticky header border ---- */
+  const header = document.querySelector(".site-header");
+  const onScrollHeader = () => {
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 12);
+  };
+  onScrollHeader();
+  window.addEventListener("scroll", onScrollHeader, { passive: true });
+
+  /* ---- Scroll reveal fallback (no animation-timeline) ---- */
+  const supportsViewTimeline = CSS.supports && CSS.supports("animation-timeline", "view()");
+  if (!supportsViewTimeline && !reduceMotion) {
+    const els = document.querySelectorAll(".reveal, .reveal-late, .reveal-scale");
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+  } else if (reduceMotion) {
+    document.querySelectorAll(".reveal, .reveal-late, .reveal-scale").forEach((el) => {
+      el.classList.add("is-in");
+    });
+  }
+
+  /* ---- Modals ---- */
+  let lastFocus = null;
+  const modals = {
+    viewing: document.getElementById("modal-viewing"),
+    mailing: document.getElementById("modal-mailing"),
+  };
+
+  function openModal(key) {
+    const modal = modals[key];
+    if (!modal) return;
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    // Force reflow for transition
+    void modal.offsetWidth;
+    modal.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    const focusable = modal.querySelector("input, select, button:not([data-close-modal]), [data-close-modal]");
+    const firstField = modal.querySelector("input, select, button.btn");
+    (firstField || focusable)?.focus();
+  }
+
+  function closeModal(modal) {
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    document.body.style.overflow = "";
+    const done = () => {
+      modal.hidden = true;
+      modal.removeEventListener("transitionend", done);
+    };
+    if (reduceMotion) {
+      modal.hidden = true;
+    } else {
+      modal.addEventListener("transitionend", done);
+      setTimeout(done, 400);
+    }
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+
+  document.querySelectorAll("[data-modal]").forEach((btn) => {
+    btn.addEventListener("click", () => openModal(btn.getAttribute("data-modal")));
+  });
+
+  Object.values(modals).forEach((modal) => {
+    if (!modal) return;
+    modal.querySelectorAll("[data-close-modal]").forEach((el) => {
+      el.addEventListener("click", () => closeModal(modal));
+    });
+    modal.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal(modal);
+      if (e.key !== "Tab") return;
+      const focusables = [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => !el.hasAttribute("disabled") && el.offsetParent !== null
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  });
+
+  /* ---- Forms (front-end only) ---- */
+  function wireForm(id, message) {
+    const form = document.getElementById(id);
+    if (!form) return;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const status = form.querySelector(".form__status");
+      if (status) status.textContent = message;
+      form.reset();
+    });
+  }
+  wireForm("form-viewing", "Request received — we will confirm by email.");
+  wireForm("form-mailing", "You are on the list. Welcome.");
+
+  /* ========================================================================
+     Signature: cursor-reactive tide field (canvas)
+     Residual waterlines on a horizonless plane — move to disturb.
+     ======================================================================== */
+  const canvas = document.getElementById("tide-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const field = canvas.parentElement;
+
+  let w = 0;
+  let h = 0;
+  let dpr = 1;
+  let mx = 0.5;
+  let my = 0.5;
+  let tx = 0.5;
+  let ty = 0.5;
+  let t = 0;
+  let raf = 0;
+  let running = true;
+
+  const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  function resize() {
+    const rect = field.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = Math.max(1, Math.floor(rect.width));
+    h = Math.max(1, Math.floor(rect.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function pointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    tx = (clientX - rect.left) / rect.width;
+    ty = (clientY - rect.top) / rect.height;
+  }
+
+  field.addEventListener("pointermove", pointer, { passive: true });
+  field.addEventListener("pointerdown", pointer, { passive: true });
+  field.addEventListener("pointerleave", () => {
+    tx = 0.5;
+    ty = 0.55;
+  });
+
+  // Seed lines — residual tide marks
+  const lines = [];
+  const LINE_COUNT = 14;
+  for (let i = 0; i < LINE_COUNT; i++) {
+    lines.push({
+      baseY: 0.22 + (i / (LINE_COUNT - 1)) * 0.58,
+      amp: 4 + (i % 4) * 2.2,
+      freq: 0.008 + (i % 5) * 0.0025,
+      phase: i * 0.7,
+      weight: i % 3 === 0 ? 1.25 : 0.55,
+      alpha: 0.12 + (i % 4) * 0.05,
+    });
+  }
+
+  // Sparse sediment particles
+  const grains = [];
+  for (let i = 0; i < 80; i++) {
+    grains.push({
+      x: Math.random(),
+      y: 0.35 + Math.random() * 0.5,
+      r: Math.random() * 1.2 + 0.3,
+      drift: (Math.random() - 0.5) * 0.00015,
+    });
+  }
+
+  function drawStatic() {
+    // One frame for reduced motion
+    mx = 0.5;
+    my = 0.5;
+    paint(0);
+  }
+
+  function paint(time) {
+    t = time * 0.001;
+    mx += (tx - mx) * 0.06;
+    my += (ty - my) * 0.06;
+
+    // Abyss ground — never pure black
+    if (isDark) {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#0E1218");
+      g.addColorStop(0.55, "#121820");
+      g.addColorStop(1, "#0A0E14");
+      ctx.fillStyle = g;
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#1A222C");
+      g.addColorStop(0.5, "#141A22");
+      g.addColorStop(1, "#0F141A");
+      ctx.fillStyle = g;
+    }
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft copper bloom under cursor
+    const bloom = ctx.createRadialGradient(
+      mx * w, my * h, 0,
+      mx * w, my * h, Math.max(w, h) * 0.45
+    );
+    bloom.addColorStop(0, "rgba(166, 107, 69, 0.16)");
+    bloom.addColorStop(0.4, "rgba(166, 107, 69, 0.05)");
+    bloom.addColorStop(1, "rgba(166, 107, 69, 0)");
+    ctx.fillStyle = bloom;
+    ctx.fillRect(0, 0, w, h);
+
+    // Horizonless wash — no hard horizon line
+    const wash = ctx.createLinearGradient(0, h * 0.4, 0, h);
+    wash.addColorStop(0, "rgba(90, 110, 125, 0)");
+    wash.addColorStop(0.5, "rgba(90, 110, 125, 0.06)");
+    wash.addColorStop(1, "rgba(70, 90, 105, 0.12)");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h);
+
+    // Tide lines
+    lines.forEach((line, idx) => {
+      ctx.beginPath();
+      const dist = Math.abs(line.baseY - my);
+      const disturb = Math.exp(-dist * 8) * 28 * (0.5 + Math.abs(mx - 0.5));
+      const yPull = (my - line.baseY) * disturb * 0.35;
+
+      for (let x = 0; x <= w; x += 3) {
+        const nx = x / w;
+        const cursorWave =
+          Math.exp(-Math.pow((nx - mx) * 3.2, 2)) * disturb;
+        const wave =
+          Math.sin(x * line.freq + t * (0.4 + idx * 0.03) + line.phase) * line.amp +
+          Math.sin(x * line.freq * 2.3 - t * 0.25 + line.phase) * (line.amp * 0.35) +
+          cursorWave +
+          yPull;
+
+        const y = line.baseY * h + wave;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      ctx.strokeStyle = isDark
+        ? `rgba(200, 210, 220, ${line.alpha + 0.05})`
+        : `rgba(210, 220, 230, ${line.alpha + 0.08})`;
+      ctx.lineWidth = line.weight;
+      ctx.stroke();
+    });
+
+    // Sediment
+    grains.forEach((g) => {
+      g.x += g.drift + (mx - 0.5) * 0.0002;
+      if (g.x < 0) g.x += 1;
+      if (g.x > 1) g.x -= 1;
+      const px = g.x * w;
+      const py = g.y * h + Math.sin(t + g.x * 10) * 2;
+      ctx.beginPath();
+      ctx.arc(px, py, g.r, 0, Math.PI * 2);
+      ctx.fillStyle = isDark
+        ? "rgba(180, 160, 140, 0.25)"
+        : "rgba(200, 180, 160, 0.2)";
+      ctx.fill();
+    });
+
+    // Chart corner ticks
+    ctx.strokeStyle = "rgba(166, 107, 69, 0.35)";
+    ctx.lineWidth = 1;
+    const tick = 14;
+    // TL
+    ctx.beginPath();
+    ctx.moveTo(12, 12 + tick);
+    ctx.lineTo(12, 12);
+    ctx.lineTo(12 + tick, 12);
+    ctx.stroke();
+    // BR
+    ctx.beginPath();
+    ctx.moveTo(w - 12, h - 12 - tick);
+    ctx.lineTo(w - 12, h - 12);
+    ctx.lineTo(w - 12 - tick, h - 12);
+    ctx.stroke();
+  }
+
+  function loop(time) {
+    if (!running) return;
+    paint(time);
+    raf = requestAnimationFrame(loop);
+  }
+
+  const ro = new ResizeObserver(() => {
+    resize();
+    if (reduceMotion) drawStatic();
+  });
+  ro.observe(field);
+  resize();
+
+  if (reduceMotion) {
+    drawStatic();
+  } else {
+    // Pause when offscreen
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!running) {
+            running = true;
+            raf = requestAnimationFrame(loop);
+          }
+        } else {
+          running = false;
+          cancelAnimationFrame(raf);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(field);
+    running = true;
+    raf = requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>
